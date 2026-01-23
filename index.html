@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="logo.png" type="image/png">
+<title>Farmer Data - Bhoomgaadi Organisation</title>
+
+<style>
+:root{
+  --accent:#2e7d32;
+  --shadow:0 6px 18px rgba(0,0,0,.08);
+  --max-width:1200px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Segoe UI',Tahoma,Verdana,sans-serif;
+  background:#f4f4f4;
+  color:#222;
+}
+
+/* NAVBAR */
+.navbar{
+  background:#fff;
+  position:sticky;
+  top:0;
+  box-shadow:var(--shadow);
+}
+
+.nav-inner{
+  max-width:var(--max-width);
+  margin:auto;
+  padding:14px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.logo-area{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.logo{
+  width:56px;
+  height:56px;
+  border-radius:50%;
+}
+
+.brand-name{
+  font-weight:700;
+  color:var(--accent);
+}
+
+.nav-links{
+  list-style:none;
+  display:flex;
+  gap:18px;
+}
+
+.nav-links a{
+  text-decoration:none;
+  font-weight:600;
+  color:#555;
+}
+
+/* CONTENT */
+.sections{
+  max-width:var(--max-width);
+  margin:auto;
+  padding:40px 20px;
+}
+
+.section{
+  background:#fff;
+  padding:24px;
+  border-radius:10px;
+  box-shadow:var(--shadow);
+  margin-bottom:30px;
+}
+
+.section h2{
+  border-left:4px solid #ff9800;
+  padding-left:10px;
+  margin-bottom:20px;
+}
+
+.link-card a{
+  display:block;
+  font-weight:700;
+  margin-bottom:10px;
+  cursor:pointer;
+  color:#333;
+}
+
+.link-card a:hover{
+  color:var(--accent);
+}
+
+/* TABLE */
+input{
+  padding:10px;
+  width:100%;
+  margin-bottom:15px;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td{
+  border:1px solid #ddd;
+  padding:8px;
+  text-align:left;
+}
+
+th{
+  background:var(--accent);
+  color:#fff;
+}
+
+/* FOOTER */
+.footer{
+  background:var(--accent);
+  color:#fff;
+  text-align:center;
+  padding:14px;
+  margin-top:60px;
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <div class="nav-inner">
+    <div class="logo-area">
+      <img src="logo.png" class="logo">
+      <div class="brand-name">
+        Bhoomgaadi Organic<br>
+        <small style="color:#555">Farmer's Producer Co. Ltd.</small>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </div>
+</header>
+
+<section class="sections">
+
+  <div class="section">
+    <h2>FARMER MEMBERSHIP BLOCKWISE</h2>
+    <div class="link-card">
+      <a onclick="loadBlock('Dantewada')">Dantewada</a>
+      <a onclick="loadBlock('Kuakonda')">Kuakonda</a>
+      <a onclick="loadBlock('Katekalyan')">Katekalyan</a>
+      <a onclick="loadBlock('Geedam')">Geedam</a>
+    </div>
+  </div>
+
+  <div class="section" id="dataSection" style="display:none">
+    <input
+      type="text"
+      id="search"
+      placeholder="Search farmer / village / mobile..."
+      onkeyup="searchData()"
+    >
+
+    <div style="overflow-x:auto">
+      <table id="table"></table>
+    </div>
+  </div>
+
+</section>
+
+<footer class="footer">
+  © 2025 Bhoomgaadi Organic Farmer's Producer Company – All Rights Reserved.
+</footer>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxqMIJztN2LjIHd8Qbk-uGGg6nDzUAf7m_iDtPefRxtEyz-zErYAmgYSMvpEmpBDntF/exec";
+let allData = [];
+
+function loadBlock(block){
+  document.getElementById("dataSection").style.display = "block";
+  document.getElementById("table").innerHTML = "Loading...";
+
+  fetch(API_URL + "?block=" + block)
+    .then(res => res.json())
+    .then(data => {
+      allData = data;
+      renderTable(data);
+    })
+    .catch(() => {
+      document.getElementById("table").innerHTML = "Error loading data";
+    });
+}
+
+function renderTable(data){
+  if(!data || data.length === 0){
+    document.getElementById("table").innerHTML = "No data found";
+    return;
+  }
+
+  let html = "<tr>";
+  Object.keys(data[0]).forEach(h => html += `<th>${h}</th>`);
+  html += "</tr>";
+
+  data.forEach(row => {
+    html += "<tr>";
+    Object.values(row).forEach(v => html += `<td>${v}</td>`);
+    html += "</tr>";
+  });
+
+  document.getElementById("table").innerHTML = html;
+}
+
+function searchData(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const filtered = allData.filter(row =>
+    Object.values(row).some(v =>
+      String(v).toLowerCase().includes(q)
+    )
+  );
+  renderTable(filtered);
+}
+</script>
+
+</body>
+</html>
